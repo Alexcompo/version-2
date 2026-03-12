@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="UTF-8">
+<title>Indie Platformer Engine</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<canvas id="game"></canvas>
+
+<script src="js/engine.js"></script>
+<script src="js/input.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/player.js"></script>
+<script src="js/enemy.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/level.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+
+</body>
+</html>
+const canvas = document.getElementById("game")
+const ctx = canvas.getContext("2d")
+
+canvas.width = 960
+canvas.height = 540
+
+class Engine {
+
+constructor(){
+
+this.entities = []
+
+}
+
+add(entity){
+this.entities.push(entity)
+}
+
+update(){
+
+this.entities.forEach(e=>{
+if(e.update) e.update()
+})
+
+}
+
+draw(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height)
+
+this.entities.forEach(e=>{
+if(e.draw) e.draw()
+})
+
+}
+
+}
+
+const engine = new Engine()
+}
+
+update(){
+
+if(keys["ArrowRight"]) this.dx = this.speed
+else if(keys["ArrowLeft"]) this.dx = -this.speed
+else this.dx = 0
+
+if(keys[" "] && this.grounded){
+
+this.dy = -this.jumpPower
+this.grounded = false
+
+}
+
+this.dy += gravity
+
+this.x += this.dx
+this.y += this.dy
+
+physics.collide(this)
+
+}
+
+draw(){
+
+ctx.fillStyle = "red"
+
+ctx.fillRect(
+this.x - camera.x,
+this.y - camera.y,
+this.width,
+this.height
+)
+
+}
+
+}
+class Enemy {
+
+constructor(x,y){
+
+this.x = x
+this.y = y
+
+this.width = 32
+this.height = 32
+
+this.direction = 1
+
+}
+
+update(){
+
+this.x += this.direction * 2
+
+if(this.x < 0 || this.x > 2000){
+
+this.direction *= -1
+
+}
+
+}
+
+draw(){
+
+ctx.fillStyle = "purple"
+
+ctx.fillRect(
+this.x - camera.x,
+this.y - camera.y,
+this.width,
+this.height
+)
+
+}const gravity = 0.6
+
+const physics = {
+
+collide(entity){
+
+level.platforms.forEach(p=>{
+
+if(entity.x < p.x + p.w &&
+entity.x + entity.width > p.x &&
+entity.y < p.y + p.h &&
+entity.y + entity.height > p.y){
+
+if(entity.dy > 0){
+
+entity.y = p.y - entity.height
+entity.dy = 0
+entity.grounded = true
+
+}
+
+}
+
+})
+
+}
+
+}
+class Camera {
+
+constructor(){
+
+this.x = 0
+this.y = 0
+
+}
+
+follow(target){
+
+this.x = target.x - canvas.width / 2
+this.y = target.y - canvas.height / 2
+
+if(this.x < 0) this.x = 0
+if(this.y < 0) this.y = 0
+
+}
+
+}
+
+const camera = new Camera()
+class Level {
+
+constructor(){
+
+this.platforms = [
+
+{x:0,y:500,w:2000,h:40},
+{x:200,y:420,w:200,h:20},
+{x:500,y:350,w:200,h:20}
+
+]
+
+}
+
+draw(){
+
+ctx.fillStyle = "green"
+
+this.platforms.forEach(p=>{
+
+ctx.fillRect(
+p.x - camera.x,
+p.y - camera.y,
+p.w,
+p.h
+)
+
+})
+
+}
+
+}
+
+const level = new Level()
+const player = new Player(100,200)
+
+engine.add(player)
+
+function gameLoop(){
+
+engine.update()
+
+camera.follow(player)
+
+level.draw()
+
+engine.draw()
+
+requestAnimationFrame(gameLoop)
+
+}
+
+gameLoop()
+
+}
